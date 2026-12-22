@@ -86,11 +86,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         super.init()
 
         if let button = statusItem.button {
-            button.image = NSImage(
+            let symbolConfig = NSImage.SymbolConfiguration(pointSize: 17.5, weight: .regular)
+            let image = NSImage(
                 systemSymbolName: "square.grid.2x2.fill",
                 accessibilityDescription: "Quickshift"
-            )
-            button.image?.isTemplate = true
+            )?.withSymbolConfiguration(symbolConfig)
+            image?.isTemplate = true
+            button.image = image
+            button.imagePosition = .imageOnly
         }
 
         buildMenu()
