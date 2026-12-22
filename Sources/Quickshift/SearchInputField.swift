@@ -177,7 +177,7 @@ private final class SpotlightTextField: NSTextField {
             return true
         }
 
-        // Cmd+T cycles through ZXMOTO / WSBK themes live
+        // Cmd+T cycles through WSBK themes live
         if flags == .command && chars == "t" {
             (delegate as? SearchInputField.Coordinator)?.parent.onCycleTheme()
             return true

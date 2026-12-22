@@ -23,7 +23,7 @@
 
 Quickshift 只做好一件事：**毫秒级搜索并打开本机已安装的 `.app` 应用**。没有网页搜索、计算器或插件系统，也**不依赖系统 Spotlight（`mds`）索引**。
 
-视觉上致敬 **张雪机车（ZXMOTO）× WSBK / WorldSSP** 赛道涂装，基于零闪动透明 `NSPanel` 与 macOS 26 原生 Liquid Glass（`NSGlassEffectView`）打造，内置 5 套可实时切换的主题。
+视觉上采用 **WSBK / WorldSSP** 赛道风格，基于零闪动透明 `NSPanel` 与 macOS 26 原生 Liquid Glass（`NSGlassEffectView`）打造，内置 5 套可实时切换的主题。
 
 设计规范与工程细节见 [docs/DESIGN.md](docs/DESIGN.md)。
 
@@ -32,7 +32,7 @@ Quickshift 只做好一件事：**毫秒级搜索并打开本机已安装的 `.a
 - **直接磁盘扫描，不依赖 Spotlight 索引**：覆盖 `/Applications`、`~/Applications`（含 Chrome Apps）、`/System/Applications`、Cryptex、`CoreServices/Applications` 与 `Finder.app`，支持符号链接去重及 **Finder 替身 `.app`**。
 - **中英日多语言匹配**：支持中文全拼与首字母（如 `wx` / `weixin` / `wechat` → `微信`）、日文本地化名称（`ja.lproj`）、英文缩写（如 `vsc` → `Visual Studio Code`）以及 Frecency 频次排序。
 - **多语言界面（English / 简体中文 / 日本語）**：默认跟随 macOS 系统语言，也可在菜单栏 **语言** 子菜单实时切换，无需重启。
-- **5 套 ZXMOTO × WSBK 主题一键切换**：在面板内按 `⌘T` 循环或通过菜单栏选择：`Z2×Z3`（默认）、`Z1`、`Z2`、`Z3`、`Z4`。
+- **5 套 WSBK 赛道主题一键切换**：在面板内按 `⌘T` 循环或通过菜单栏选择：`Z2×Z3`（默认）、`Z1`、`Z2`、`Z3`、`Z4`。
 - **图标变更自动刷新**：基于轻量 POSIX `stat()` 指纹（`inode`、`size`、`mtime`、`ctime`）与 `@Observable` 修订号，自动检测应用替换、包内图标更新或 Finder 自定义图标。
 - **零闪动 + 原生 Liquid Glass + 位置记忆**：固定尺寸透明 `NSPanel` + `NSGlassEffectView`，阴影区点击穿透，支持原生拖拽与相对位置记忆。
 - **零权限接管 `⌘Space`**：通过 Carbon `RegisterEventHotKey` 注册全局热键，备份原始 `AppleSymbolicHotKeys["64"]` 设置，关闭接管或卸载时无损恢复系统 Spotlight。
@@ -86,7 +86,7 @@ swift test
 | `⌘1` ~ `⌘9` | 快速打开前 9 个结果 |
 | `⌘↵` | 在 Finder 中定位 `.app` |
 | `⌘⇧C` | 复制应用路径 |
-| `⌘T` | 实时循环切换 ZXMOTO / WSBK 主题 |
+| `⌘T` | 实时循环切换 WSBK 主题 |
 | `⌘R` | 强制重新扫描应用列表并重建图标缓存 |
 | `Esc` | 关闭并恢复原应用焦点 |
 

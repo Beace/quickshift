@@ -23,7 +23,7 @@
 
 Quickshift does one thing well: **find and launch installed `.app` bundles instantly**. No web search, no calculators, no plugins, and **no dependency on Spotlight (`mds`) indexing**.
 
-Inspired by **ZXMOTO × WSBK / WorldSSP** racing liveries, it pairs a flicker-free native `NSPanel` and macOS 26 Liquid Glass (`NSGlassEffectView`) with 5 switchable themes.
+Inspired by **WSBK / WorldSSP** racing liveries, it pairs a flicker-free native `NSPanel` and macOS 26 Liquid Glass (`NSGlassEffectView`) with 5 switchable themes.
 
 For visual tokens and engineering details, see [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -86,7 +86,7 @@ Stop Quickshift, remove the LaunchAgent and `/Applications/Quickshift.app`, and 
 | `⌘1` – `⌘9` | Quick-launch result 1–9 |
 | `⌘↵` | Reveal selected `.app` in Finder |
 | `⌘⇧C` | Copy selected app path |
-| `⌘T` | Cycle through ZXMOTO / WSBK themes |
+| `⌘T` | Cycle through WSBK themes |
 | `⌘R` | Force rescan apps and rebuild icon cache |
 | `Esc` | Dismiss and restore focus to previous app |
 
