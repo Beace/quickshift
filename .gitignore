@@ -1,0 +1,15 @@
+# SwiftPM & build artifacts
+.build/
+.swiftpm/
+dist/
+*.xcodeproj/
+*.xcworkspace/
+
+# macOS
+.DS_Store
+
+# Excluded local design mockups containing private window backgrounds
+docs/concepts/
+docs/images/moto-concepts-overview.png
+docs/images/z2x3-final-preview.png
+docs/images/zxmoto-wsbk-overview.png
