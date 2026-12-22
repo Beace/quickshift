@@ -11,13 +11,7 @@ enum LauncherTheme: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 
     var displayName: String {
-        switch self {
-        case .z2x3: "WSBK 厂队融合 (Z2×Z3)"
-        case .z1: "Z1 · 雪刃蓝 TFT 仪表"
-        case .z2: "Z2 · 820RR-RS 熔岩红厂队"
-        case .z3: "Z3 · WSBK 官方计时塔"
-        case .z4: "Z4 · 500RR 极简双刃"
-        }
+        L10n.shared.themeDisplayName(self)
     }
 
     var shortCode: String {

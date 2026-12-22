@@ -62,6 +62,7 @@ public enum AppScanner {
         "zh-Hans.lproj",
         "zh_CN.lproj",
         "zh-Hant.lproj",
+        "ja.lproj",
     ]
 
     /// Directly scans standard macOS application directories without using Spotlight metadata indexes.

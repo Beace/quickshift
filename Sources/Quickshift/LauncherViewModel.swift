@@ -60,7 +60,7 @@ final class LauncherViewModel {
     func setTheme(_ newTheme: LauncherTheme, showFeedback: Bool = true) {
         theme = newTheme
         if showFeedback {
-            showTemporaryBanner("主题：\(newTheme.displayName)")
+            showTemporaryBanner(L10n.shared.bannerTheme(newTheme.displayName))
         }
     }
 
@@ -153,7 +153,7 @@ final class LauncherViewModel {
             Self.logger.notice("Indexed \(scanned.count) applications")
 
             if showFeedback {
-                showTemporaryBanner("已刷新 \(scanned.count) 个应用")
+                showTemporaryBanner(L10n.shared.bannerRefreshed(scanned.count))
             }
         }
     }
@@ -301,7 +301,7 @@ final class LauncherViewModel {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(target.item.url.path, forType: .string)
-        showTemporaryBanner("已复制路径")
+        showTemporaryBanner(L10n.shared.bannerPathCopied)
     }
 
     func showTemporaryBanner(_ text: String) {

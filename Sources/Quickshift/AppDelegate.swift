@@ -54,19 +54,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard let self else { return }
                 self.viewModel.setTheme(theme, showFeedback: true)
             },
+            onSelectLanguage: { [weak self] language in
+                guard let self else { return }
+                L10n.shared.preference = language
+                self.viewModel.showTemporaryBanner(
+                    L10n.shared.bannerLanguageChanged(L10n.shared.menuLanguageLabel(language))
+                )
+            },
             onToggleSpotlightOverride: { [weak self] in self?.toggleSpotlightOverride() },
             onToggleLaunchAtLogin: { [weak self] in self?.toggleLaunchAtLogin() },
+            onCheckForUpdates: { UpdateManager.shared.checkFromMenu() },
+            onToggleAutoCheckUpdates: {
+                UpdateManager.shared.autoCheckEnabled.toggle()
+            },
             onQuit: { NSApp.terminate(nil) },
             currentTheme: { [weak self] in self?.viewModel.theme ?? .z2x3 },
+            currentLanguage: { L10n.shared.preference },
             hasCustomPosition: { [weak self] in self?.windowController?.hasCustomPosition ?? false },
             isSpotlightOverridden: { [weak self] in self?.spotlightOverride.isNativeSpotlightDisabled ?? false },
             isLaunchAtLoginEnabled: { [weak self] in self?.launchAtLogin.isEnabled ?? false },
+            isAutoCheckUpdatesEnabled: { UpdateManager.shared.autoCheckEnabled },
             isHotKeyRegistered: { [weak self] in self?.isHotKeyActive ?? false },
-            appCount: { [weak self] in self?.viewModel.totalAppCount ?? 0 }
+            appCount: { [weak self] in self?.viewModel.totalAppCount ?? 0 },
+            updateState: { UpdateManager.shared.state }
         )
+
+        L10n.shared.onChange = { [weak self] in
+            self?.menuBarController?.refreshLocalizedStrings()
+        }
+        UpdateManager.shared.onStateChange = { [weak self] in
+            self?.menuBarController?.refreshLocalizedStrings()
+        }
 
         viewModel.reloadApps()
         startDirectoryWatcher()
+        UpdateManager.shared.startScheduledChecks()
 
         if CommandLine.arguments.contains("--show") {
             Task { [weak self] in

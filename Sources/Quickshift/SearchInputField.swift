@@ -60,6 +60,16 @@ struct SearchInputField: NSViewRepresentable {
             }
         }
 
+        if nsView.placeholderAttributedString?.string != placeholder {
+            nsView.placeholderAttributedString = NSAttributedString(
+                string: placeholder,
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 22, weight: .regular),
+                    .foregroundColor: NSColor.placeholderTextColor,
+                ]
+            )
+        }
+
         if let editor = nsView.currentEditor() as? NSTextView {
             editor.insertionPointColor = cursorColor
         }

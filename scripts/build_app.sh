@@ -8,12 +8,23 @@ CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
+APP_VERSION="${APP_VERSION:-1.0.0}"
+APP_BUILD="${APP_BUILD:-1}"
+BUILD_UNIVERSAL="${BUILD_UNIVERSAL:-0}"
+
 cd "$ROOT_DIR"
 
-echo "Building Quickshift (release)..."
-swift build -c release
+BUILD_FLAGS=(-c release)
+if [[ "$BUILD_UNIVERSAL" == "1" ]]; then
+  BUILD_FLAGS+=(--arch arm64 --arch x86_64)
+  echo "Building Quickshift ${APP_VERSION} (release, universal arm64 + x86_64)..."
+else
+  echo "Building Quickshift ${APP_VERSION} (release)..."
+fi
 
-BIN_PATH="$(swift build -c release --show-bin-path)/Quickshift"
+swift build "${BUILD_FLAGS[@]}"
+
+BIN_PATH="$(swift build "${BUILD_FLAGS[@]}" --show-bin-path)/Quickshift"
 if [[ ! -x "$BIN_PATH" ]]; then
   echo "Error: compiled binary not found at $BIN_PATH" >&2
   exit 1
@@ -28,13 +39,28 @@ chmod +x "$MACOS_DIR/Quickshift"
 echo "Generating AppIcon.icns..."
 swift "$ROOT_DIR/scripts/generate_icon.swift" "$RESOURCES_DIR/AppIcon.icns"
 
-cat > "$CONTENTS_DIR/Info.plist" <<'EOF'
+# Declare localized bundle metadata for English, Simplified Chinese, and Japanese.
+for lang in en zh-Hans ja; do
+  mkdir -p "$RESOURCES_DIR/${lang}.lproj"
+  cat > "$RESOURCES_DIR/${lang}.lproj/InfoPlist.strings" <<'STRINGS'
+"CFBundleDisplayName" = "Quickshift";
+"CFBundleName" = "Quickshift";
+STRINGS
+done
+
+cat > "$CONTENTS_DIR/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key>
-  <string>zh_CN</string>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>zh-Hans</string>
+    <string>ja</string>
+  </array>
   <key>CFBundleDisplayName</key>
   <string>Quickshift</string>
   <key>CFBundleExecutable</key>
@@ -50,9 +76,9 @@ cat > "$CONTENTS_DIR/Info.plist" <<'EOF'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0.0</string>
+  <string>${APP_VERSION}</string>
   <key>CFBundleVersion</key>
-  <string>1</string>
+  <string>${APP_BUILD}</string>
   <key>LSMinimumSystemVersion</key>
   <string>14.0</string>
   <key>LSUIElement</key>
@@ -67,5 +93,6 @@ EOF
 
 echo "Ad-hoc signing Quickshift.app..."
 codesign --force --deep --sign - "$APP_BUNDLE"
+codesign --verify --deep --strict "$APP_BUNDLE"
 
-echo "Built $APP_BUNDLE"
+echo "Built $APP_BUNDLE (v${APP_VERSION}, build ${APP_BUILD})"

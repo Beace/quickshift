@@ -365,7 +365,7 @@ struct LauncherView: View {
 
             SearchInputField(
                 text: $viewModel.query,
-                placeholder: "搜索应用",
+                placeholder: L10n.shared.searchPlaceholder,
                 focusRequestToken: viewModel.focusRequestToken,
                 cursorColor: theme.cursorNSColor,
                 onMoveUp: { viewModel.moveSelection(by: -1) },
@@ -443,7 +443,7 @@ struct LauncherView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help("清空")
+            .help(L10n.shared.clearTooltip)
         } else if viewModel.isScanning {
             ProgressView()
                 .controlSize(.small)
@@ -639,12 +639,12 @@ struct LauncherView: View {
                 .font(.system(size: 16))
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.45) : Color.primary.opacity(0.40))
                 .allowsHitTesting(false)
-            Text("没有找到匹配的应用")
+            Text(L10n.shared.noMatchesTitle)
                 .font(.system(size: 14))
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.75) : Color.primary.opacity(0.68))
                 .allowsHitTesting(false)
             Spacer()
-            Button("重新扫描") {
+            Button(L10n.shared.rescanButton) {
                 viewModel.reloadApps(invalidateIcons: true, showFeedback: true)
             }
             .font(.system(size: 12, weight: .semibold))
@@ -678,8 +678,8 @@ struct LauncherView: View {
             Spacer(minLength: 12)
 
             HStack(spacing: 10) {
-                keyHint(keys: "↵", label: "打开")
-                keyHint(keys: "⌘↵", label: "定位")
+                keyHint(keys: "↵", label: L10n.shared.footerOpen)
+                keyHint(keys: "⌘↵", label: L10n.shared.footerReveal)
                 keyHint(keys: "⌘T", label: theme.shortCode)
             }
             .allowsHitTesting(false)
@@ -908,7 +908,7 @@ private struct AppRowView: View {
                         .fill(dotColor)
                         .frame(width: 5.5, height: 5.5)
                         .shadow(color: isSelected ? dotColor.opacity(0.85) : .clear, radius: 4)
-                        .help("运行中")
+                        .help(L10n.shared.runningTooltip)
                 }
 
                 if isSelected {

@@ -191,6 +191,74 @@ struct QuickshiftCoreTests {
         #expect(stamp.iconFile != nil)
     }
 
+    @Test func `language resolution follows preferred languages and explicit overrides`() {
+        #expect(AppLanguage.resolve(preference: .system, preferredLanguages: ["ja-JP", "en-US"]) == .ja)
+        #expect(AppLanguage.resolve(preference: .system, preferredLanguages: ["zh-Hans-CN", "en-US"]) == .zhHans)
+        #expect(AppLanguage.resolve(preference: .system, preferredLanguages: ["zh-CN"]) == .zhHans)
+        #expect(AppLanguage.resolve(preference: .system, preferredLanguages: ["zh-Hant-TW", "en-US"]) == .en)
+        #expect(AppLanguage.resolve(preference: .system, preferredLanguages: ["fr-FR"]) == .en)
+        #expect(AppLanguage.resolve(preference: .system, preferredLanguages: []) == .en)
+        #expect(AppLanguage.resolve(preference: .ja, preferredLanguages: ["en-US"]) == .ja)
+        #expect(AppLanguage.resolve(preference: .zhHans, preferredLanguages: ["ja-JP"]) == .zhHans)
+    }
+
+    @Test func `semantic version parses tags and orders releases properly`() throws {
+        let v100 = try #require(SemanticVersion(parsing: "v1.0.0"))
+        let v101 = try #require(SemanticVersion(parsing: "1.0.1"))
+        let v110 = try #require(SemanticVersion(parsing: "v1.1"))
+        let v110Beta = try #require(SemanticVersion(parsing: "v1.1.0-beta.1"))
+        let v200 = try #require(SemanticVersion(parsing: "2.0.0+build.5"))
+
+        #expect(v100 < v101)
+        #expect(v101 < v110Beta)
+        #expect(v110Beta < v110)
+        #expect(v110 < v200)
+        #expect(SemanticVersion(parsing: "v1.2") == SemanticVersion(major: 1, minor: 2, patch: 0))
+        #expect(SemanticVersion(parsing: "invalid") == nil)
+        #expect(SemanticVersion(parsing: "v1.2.3.4") == nil)
+    }
+
+    @Test func `release helper filters drafts, picks matching asset, and parses sha256`() {
+        let pageURL = URL(string: "https://github.com/Beace/quickshift/releases/tag/v1.2.0")!
+        let universal = GitHubRelease.Asset(
+            name: "Quickshift-1.2.0-universal.zip",
+            browserDownloadURL: URL(string: "https://example.com/universal.zip")!,
+            digest: "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        )
+        let arm64 = GitHubRelease.Asset(
+            name: "Quickshift-1.2.0-arm64.zip",
+            browserDownloadURL: URL(string: "https://example.com/arm64.zip")!
+        )
+        let x64 = GitHubRelease.Asset(
+            name: "Quickshift-1.2.0-x86_64.zip",
+            browserDownloadURL: URL(string: "https://example.com/x64.zip")!
+        )
+        let checksum = GitHubRelease.Asset(
+            name: "Quickshift-1.2.0-universal.zip.sha256",
+            browserDownloadURL: URL(string: "https://example.com/universal.zip.sha256")!
+        )
+
+        let stable = GitHubRelease(tagName: "v1.2.0", htmlURL: pageURL, assets: [arm64, x64, universal, checksum])
+        let draft = GitHubRelease(tagName: "v2.0.0", htmlURL: pageURL, draft: true)
+        let pre = GitHubRelease(tagName: "v2.0.0", htmlURL: pageURL, prerelease: true)
+
+        #expect(GitHubRelease.isNewer(stable, than: "1.0.0"))
+        #expect(!GitHubRelease.isNewer(stable, than: "1.2.0"))
+        #expect(!GitHubRelease.isNewer(draft, than: "1.0.0"))
+        #expect(!GitHubRelease.isNewer(pre, than: "1.0.0"))
+
+        #expect(GitHubRelease.selectArchiveAsset(from: [arm64, x64, universal], architecture: "arm64") == universal)
+        #expect(GitHubRelease.selectArchiveAsset(from: [arm64, x64], architecture: "arm64") == arm64)
+        #expect(GitHubRelease.selectArchiveAsset(from: [arm64, x64], architecture: "x86_64") == x64)
+        #expect(GitHubRelease.selectArchiveAsset(from: [x64], architecture: "arm64") == nil)
+        #expect(GitHubRelease.companionChecksumAsset(for: universal, in: stable.assets) == checksum)
+
+        let expectedHex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        #expect(GitHubRelease.parseSHA256Hex(from: universal.digest!) == expectedHex)
+        #expect(GitHubRelease.parseSHA256Hex(from: "\(expectedHex.uppercased())  Quickshift-1.2.0-universal.zip\n") == expectedHex)
+        #expect(GitHubRelease.parseSHA256Hex(from: "sha256:not-valid") == nil)
+    }
+
     private func makeApp(
         name: String,
         fileName: String? = nil,
